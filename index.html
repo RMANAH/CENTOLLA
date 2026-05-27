@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CENTOLLA Mi Web Responsiva</title>
+    <link rel="stylesheet" href="estilo.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+    <div id="welcome-screen">
+    <div class="welcome-content">
+        <h1 class="animated-title">
+            <span>B</span><span>I</span><span>E</span><span>N</span><span>V</span><span>E</span><span>N</span><span>I</span><span>D</span><span>@</span>
+        </h1>
+        <div id="sparkles-container"></div>
+    </div>
+</div>
+<script>
+    // Configuración de tiempos (en milisegundos)
+    const TIEMPO_PARA_BRILLITOS = 3000; // 3 segundos (ajusta a "minutos" si quieres, ej: 60000 para 1 min)
+    const TIEMPO_PARA_DESAPARECER = 6000; // 6 segundos totales antes de entrar a la página
+
+    // 1. Generador de brillitos
+    function createSparkles() {
+        const container = document.getElementById('sparkles-container');
+        const numberOfSparkles = 50; // Cantidad de brillitos
+
+        for (let i = 0; i < numberOfSparkles; i++) {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+
+            // Posición inicial aleatoria alrededor del texto
+            sparkle.style.left = (Math.random() * 150 - 25) + '%'; 
+            sparkle.style.top = (Math.random() * 150 - 25) + '%';
+
+            // Variables CSS aleatorias para la dirección del movimiento
+            sparkle.style.setProperty('--md-x', (Math.random() * 100 - 50) + 'px');
+            sparkle.style.setProperty('--md-y', (Math.random() * 100 - 50) + 'px');
+            sparkle.style.setProperty('--end-x', (Math.random() * 200 - 100) + 'px');
+            sparkle.style.setProperty('--end-y', (Math.random() * 200 - 100) + 'px');
+
+            // Retraso aleatorio para que no salgan todos a la vez
+            sparkle.style.animationDelay = (Math.random() * 2) + 's';
+
+            container.appendChild(sparkle);
+        }
+    }
+
+    // 2. Lógica de tiempos
+    document.addEventListener('DOMContentLoaded', () => {
+        
+        // A los X segundos, aparecen los brillitos
+        setTimeout(() => {
+            createSparkles();
+        }, TIEMPO_PARA_BRILLITOS);
+
+        // A los Y segundos, desaparece la pantalla de bienvenida
+        setTimeout(() => {
+            const welcomeScreen = document.getElementById('welcome-screen');
+            welcomeScreen.classList.add('fade-out');
+            
+            // Opcional: Permitir el scroll en la página principal una vez que desaparece
+            document.body.style.overflow = 'auto'; 
+        }, TIEMPO_PARA_DESAPARECER);
+
+        // Bloquear el scroll mientras está la bienvenida
+        document.body.style.overflow = 'hidden';
+    });
+</script>
+
+    <header>
+        <nav>
+            <div class="logo">CENTOLLA</div>
+            <ul class="nav-links">
+                <li><a href="#inicio" class="activo">Inicio</a></li>
+                <li><a href="#catalogo" class="activo">Catálogo</a></li>
+                <li><a href="#nosotros" class="activo">Sobre Nosotros</a></li>
+                <li class="cart-icon" onclick="toggleCart()">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cart-count">0</span>
+                </li>
+                <div class="nav-auth-container">
+        <span id="user-display" class="user-name" style="display: none;"></span>
+        <button id="btn-logout" onclick="logout()" style="display: none;">Cerrar Sesión</button>
+        <button id="btn-nav-login" onclick="openAuthModal()">Iniciar Sesión</button>
+    </div>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="inicio" class="hero-section">
+    <canvas id="water-effect"></canvas>
+
+    <div class="hero-container">
+        <div class="hero-text">
+            <h1 class="elegant-title" id="animated-title">LA MEJOR CENTOLLA</h1>
+            <p class="premium-subtitle">¡LA MEJOR CENTOLLA LA ENCUENTRAS CON NOSOTROS!</p>
+        </div>
+
+        <div class="main-image-wrapper">
+            <img src="cento.jpeg" alt="Centolla Premium" id="main-crab" onclick="triggerSplash(event)">
+            <p class="instruction">¡Haz clic!</p>
+        </div>
+    </div>
+</section>
+
+        <section id="catalogo" class="container">
+            <h2 class="section-title">Nuestras Variedades</h2>
+            <div class="product-grid">
+                <div class="product-card">
+                    <img src="roja.jpg" alt="Centolla Roja">
+                    <h3>Centolla Roja</h3>
+                    <p class="price">$3,200 MXN</p>
+                    <div class="stars" data-id="1">
+                        <i class="far fa-star" onclick="rateProduct(1, 1)"></i>
+                        <i class="far fa-star" onclick="rateProduct(1, 2)"></i>
+                        <i class="far fa-star" onclick="rateProduct(1, 3)"></i>
+                        <i class="far fa-star" onclick="rateProduct(1, 4)"></i>
+                        <i class="far fa-star" onclick="rateProduct(1, 5)"></i>
+                    </div>
+                    <button class="btn-add" onclick="addToCart('Centolla Roja', 2635)">Agregar al Carrito</button>
+                </div>
+                <div class="product-card">
+                    <img src="dorada.jpg" alt="Centolla Dorada">
+                    <h3>Centolla Dorada</h3>
+                    <p class="price">$3,800 MXN</p>
+                    <div class="stars" data-id="2">
+                        <i class="far fa-star" onclick="rateProduct(2, 1)"></i>
+                        <i class="far fa-star" onclick="rateProduct(2, 2)"></i>
+                        <i class="far fa-star" onclick="rateProduct(2, 3)"></i>
+                        <i class="far fa-star" onclick="rateProduct(2, 4)"></i>
+                        <i class="far fa-star" onclick="rateProduct(2, 5)"></i>
+                    </div>
+                    <button class="btn-add" onclick="addToCart('Centolla Dorada', 4354)">Agregar al Carrito</button>
+                </div>
+                <div class="product-card">
+                    <img src="patagonica.jpg" alt="Centolla Patagónica">
+                    <h3>Centolla Patagónica</h3>
+                    <p class="price">$4,000 MXN</p>
+                    <div class="stars" data-id="3">
+                        <i class="far fa-star" onclick="rateProduct(3, 1)"></i>
+                        <i class="far fa-star" onclick="rateProduct(3, 2)"></i>
+                        <i class="far fa-star" onclick="rateProduct(3, 3)"></i>
+                        <i class="far fa-star" onclick="rateProduct(3, 4)"></i>
+                        <i class="far fa-star" onclick="rateProduct(3, 5)"></i>
+                    </div>
+                    <button class="btn-add" onclick="addToCart('Centolla Patagónica', 2635)">Agregar al Carrito</button>
+                </div>
+            </div>
+        </section>
+
+    
+
+        <section id="nosotros" class="about-section">
+            <h2 class="section-title">SOBRE NOSOTROS</h2>
+            <section class="faq-section">
+
+    <div class="faq-box pink">
+        <h2>¿Qué hace diferente a Puerto Gourmet?</h2>
+        <p>
+            Puerto Gourmet ofrece centolla premium importada con altos estándares de calidad, conservación refrigerada y distribución especializada para restaurantes gourmet.
+        </p>
+    </div>
+
+    <div class="faq-box white">
+        <h2>¿De dónde provienen los productos?</h2>
+        <p>
+            Nuestros productos son importados desde Chile, Argentina y la región Patagónica, reconocidas internacionalmente.
+        </p>
+    </div>
+
+    <div class="faq-box purple">
+        <h2>¿Qué tipos de centolla ofrecemos?</h2>
+        <p>
+            Puerto Gourmet ofrece Centolla Dorada, Centolla Roja y Centolla Patagónica, productos premium dirigidos al sector gourmet y alta cocina.
+        </p>
+    </div>
+
+</section>
+
+
+
+<div class="gallery-wrapper">
+    <h1 class="gallery-title"><span></span></h1>
+    <h2 class="section-title" id="recetas">Recetas Premium</h2>
+    <!-- GALERÍA -->
+<div class="gallery">
+
+  <div class="card">
+    <img src="RECETA5.jpeg" alt="">
+  </div>
+
+  <div class="card">
+    <img src="RECETA2.jpeg" alt="">
+  </div>
+
+  <div class="card">
+    <img src="RECETA3.jpeg" alt="">
+  </div>
+
+  <div class="card">
+    <img src="RECETA4.jpeg" alt="">
+  </div>
+
+  <div class="card">
+    <img src="RECETA.jpeg" alt="">
+  </div>
+
+</div>
+            <section class="carousel-section">
+    <div class="carousel-wrapper">
+        <h2 class="section-title">NUESTRA GALERIA</h2>
+    
+    <ul class="custom-gallery">
+        <li class="gallery-card">
+            <img src="roja.jpg" alt="Imagen 1">
+            <div class="overlay">
+                <div class="info">
+                    <h3></h3>
+                    <p></p>
+                </div>
+            </div>
+        </li>
+
+        <li class="gallery-card">
+            <img src="cen.jpg" alt="Imagen 2">
+            <div class="overlay">
+                <div class="info">
+                    <h3></h3>
+                    <p></p>
+                </div>
+            </div>
+        </li>
+
+        <li class="gallery-card">
+            <img src="tolla.jpg" alt="Imagen 3">
+            <div class="overlay">
+                <div class="info">
+                    <h3></h3>
+                    <p></p>
+                </div>
+            </div>
+        </li>
+
+        <li class="gallery-card">
+            <img src="patagonica.jpg" alt="Imagen 4">
+            <div class="overlay">
+                <div class="info">
+                    <h3></h3>
+                    <p></p>
+                </div>
+            </div>
+        </li>
+    </ul>
+</div>
+            </div>
+
+            <button class="prev" onclick="changeSlide(-1)">&#10094;</button>
+            <button class="next" onclick="changeSlide(1)">&#10095;</button>
+        </div>
+
+        <div class="dots-container">
+            <span class="dot active" onclick="currentSlide(0)"></span>
+            <span class="dot" onclick="currentSlide(1)"></span>
+            <span class="dot" onclick="currentSlide(2)"></span>
+            <span class="dot" onclick="currentSlide(3)"></span>
+        </div>
+    </div>
+</section>
+            
+    <p class="rating-text">Califica esta página:</p>
+    <div class="star-rating">
+        <input type="radio" id="star5" name="rating" value="5"><label for="star5">★</label>
+        <input type="radio" id="star4" name="rating" value="4"><label for="star4">★</label>
+        <input type="radio" id="star3" name="rating" value="3"><label for="star3">★</label>
+        <input type="radio" id="star2" name="rating" value="2"><label for="star2">★</label>
+        <input type="radio" id="star1" name="rating" value="1"><label for="star1">★</label>
+    </div>
+</div>
+                <div class="comments-section">
+    <h3>Déjanos tu opinión</h3>
+    
+    <div class="comment-form">
+        <input type="text" id="userName" placeholder="Tu nombre" maxlength="20">
+        <textarea id="userOpinion" placeholder="¿Qué te pareció la galería?" rows="3"></textarea>
+        <button onclick="addComment()" id="btnPublish">Publicar opinión</button>
+    </div>
+
+    <div id="commentsList" class="comments-list">
+        </div>
+</div>
+                </div>
+            </div>
+        </section>
+    </main>
+<script>
+    // Al cargar la página, mostrar comentarios guardados
+    document.addEventListener('DOMContentLoaded', loadComments);
+
+    function addComment() {
+        const name = document.getElementById('userName').value;
+        const opinion = document.getElementById('userOpinion').value;
+
+        if (name === "" || opinion === "") {
+            alert("Por favor, llena ambos campos");
+            return;
+        }
+
+        const newComment = {
+            name: name,
+            opinion: opinion,
+            date: new Date().toLocaleDateString()
+        };
+
+        // Guardar en LocalStorage
+        let comments = JSON.parse(localStorage.getItem('myOpinions')) || [];
+        comments.unshift(newComment); // Pone el más nuevo arriba
+        localStorage.setItem('myOpinions', JSON.stringify(comments));
+
+        // Limpiar campos y refrescar lista
+        document.getElementById('userName').value = "";
+        document.getElementById('userOpinion').value = "";
+        renderComments(comments);
+    }
+
+    function renderComments(comments) {
+        const list = document.getElementById('commentsList');
+        list.innerHTML = "";
+
+        comments.forEach(c => {
+            list.innerHTML += `
+                <div class="comment-item">
+                    <strong>${c.name} <small style="color:#999; font-weight:normal;">• ${c.date}</small></strong>
+                    <p>${c.opinion}</p>
+                </div>
+            `;
+        });
+    }
+
+    function loadComments() {
+        const comments = JSON.parse(localStorage.getItem('myOpinions')) || [];
+        renderComments(comments);
+    }
+</script>
+    <div id="cart-sidebar" class="sidebar">
+        <h2>Tu Carrito</h2>
+        <div id="cart-items"></div>
+        <div class="cart-total">Total: $<span id="total-price">0</span> MXN</div>
+        <button class="btn-checkout" onclick="showCheckout()">Continuar Compra</button>
+        <button class="btn-close" onclick="toggleCart()">Cerrar</button>
+    </div>
+
+    <div id="checkout-modal" class="modal">
+        <div class="modal-content">
+            <h2>Datos de Envío</h2>
+            <input type="text" id="address" placeholder="Calle y número">
+            <input type="text" id="cp" placeholder="Código Postal">
+            <textarea id="desc" placeholder="Referencia específica"></textarea>
+            <h3>Método de Pago</h3>
+            <select id="payment">
+                <option value="card">Tarjeta Débito/Crédito</option>
+                <option value="transfer">Transferencia Bancaria</option>
+            </select>
+            <button onclick="processPayment()">Pagar Ahora</button>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <p>Contacto: info@centolla.com | +52 555 123 4567</p>
+            <div class="socials">
+        <a href="https://www.instagram.com/crabmarket_?igsh=MTkxeGEzeGZkb3Vnbg%3D%3D&utm_source=qr" style="text-decoration: none; padding: 10px; background-color: #352a9e; color: white; border-radius: 5px;">
+    <i class="fab fa-instagram"></i> @centolla_mx
+</a>
+
+
+            </div>
+            <p>&copy; 2026 CENTOLLA</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+
+    <div class="nav-auth-container">
+    <span id="user-display" class="user-name" style="display: none;"></span>
+    <button id="btn-logout" onclick="logout()" style="display: none;">Cerrar Sesión</button>
+    <button id="btn-nav-login" onclick="openAuthModal()">Iniciar Sesión</button>
+</div>
+
+
+<div id="auth-modal" class="modal-overlay" style="display: none;">
+    <div class="auth-card">
+        <span class="close-btn" onclick="closeAuthModal()">&times;</span>
+
+        <div id="login-form">
+            <h2>Iniciar Sesión</h2>
+            <form onsubmit="login(event)">
+                <input type="email" id="login-email" placeholder="Correo electrónico" required>
+                <input type="password" id="login-pass" placeholder="Contraseña" required>
+                <div class="remember-me">
+                    <input type="checkbox" id="remember"> <label for="remember">Mantener sesión iniciada</label>
+                </div>
+                <button type="submit" class="btn-salmon">Entrar</button>
+            </form>
+            <p class="toggle-text">¿No tienes cuenta? <a href="#" onclick="switchForm('register')">Regístrate aquí</a></p>
+            <p class="toggle-text"><a href="#" onclick="switchForm('forgot')">¿Olvidaste tu contraseña?</a></p>
+        </div>
+
+        <div id="register-form" style="display: none;">
+            <h2>Crear Cuenta</h2>
+            <form onsubmit="register(event)">
+                <input type="text" id="reg-name" placeholder="Nombre de usuario" required>
+                <input type="email" id="reg-email" placeholder="Correo electrónico" required>
+                <input type="password" id="reg-pass" placeholder="Contraseña" required>
+                <button type="submit" class="btn-salmon">Registrarse</button>
+            </form>
+            <p class="toggle-text">¿Ya tienes cuenta? <a href="#" onclick="switchForm('login')">Inicia sesión</a></p>
+        </div>
+
+        <div id="forgot-form" style="display: none;">
+            <h2>Recuperar Contraseña</h2>
+            <p class="info-text">Introduce tu correo para recuperar tu clave.</p>
+            <form onsubmit="forgotPassword(event)">
+                <input type="email" id="forgot-email" placeholder="Correo electrónico" required>
+                <button type="submit" class="btn-salmon">Enviar enlace</button>
+            </form>
+            <p class="toggle-text"><a href="#" onclick="switchForm('login')">Volver al Login</a></p>
+        </div>
+    </div>
+</div>
+</body>
+</html>
